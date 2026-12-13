@@ -1,13 +1,15 @@
 let isLogin = true;
+// isLogin = true => switchpage() se sang sign in
+// isLogin = false => switchpage() se sang login
+let logStatus = false;
 const cs = console;
 let usernames = [];
 let passwords = [];
+let btnOption = [];
 const title = document.getElementById("title");
 const mainbtn = document.getElementById("mainbtn");
 const switchbtn = document.getElementById("switchbtn");
 const message = document.getElementById("message");
-
-
 //!đổi từ sign in sang log in
 function switchPage() {
     cs.log(`switched!`)
@@ -28,7 +30,6 @@ function switchPage() {
     }
     message.textContent = "";
 }
-
 
 switchbtn.onclick = function () {
     switchPage();
@@ -70,6 +71,10 @@ mainbtn.onclick = function () {
         //check nếu có ng dùng đó và xem đúng thông tin ko
         if (index !== -1 && passwords[index] === pass) {
             message.textContent = "Login successful!";
+            let currentUser = [];
+            currentUser.push(user);
+            localStorage.setItem("currentUser", JSON.stringify(currentUser));
+            location.href = "../homepage/index.html";
         }
         //báo lỗi nếu ko đúng
         else {
@@ -80,3 +85,15 @@ mainbtn.onclick = function () {
 // load acc da sign in
 usernames = JSON.parse(localStorage.getItem("usernames")) || [];
 passwords = JSON.parse(localStorage.getItem("passwords")) || [];
+btnOption = JSON.parse(localStorage.getItem("btnOption")) || [];
+//doi tieu de khi an login/sign out trong homemenu
+if(btnOption.length > 0){
+    logStatus = btnOption[0] === "true";
+    localStorage.removeItem("btnOption");
+    console.log(logStatus);
+    if(logStatus){
+    }
+    else{
+        switchPage();
+    }
+}

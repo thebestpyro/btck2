@@ -21,9 +21,17 @@ footer {
 
 nav {
     display: flex;
-    gap: 2rem;
     flex-wrap: wrap;
-    padding-left: 70%;
+    gap: 2rem;
+}
+
+#navUser {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 1.25em;
+    order: -1;
+    margin-right: auto;
+    padding: 0.5rem 0;
+    font-weight: bold;
 }
 
 .dropdown {
