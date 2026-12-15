@@ -137,3 +137,6 @@ footer {
     padding: 2rem;
 }
 
+html {
+    scroll-behavior: smooth;
+}
