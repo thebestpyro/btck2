@@ -24,11 +24,15 @@ const countries = [
 ];
 
 let randNum = 0;
+let questionNumber = 1;
+let questionType = 0; //! 0 = doan ten, 1 = Doan ten viet tat, 2 = doan qua tieu de
 //!flag index
 let rNum1, rNum2, rNum3, rNum4;
 //!actual rng num
 let rng1, rng2, rng3, rng4;
-do {
+let answered = false;
+function randomTenQG(){
+    do {
     randNum = Math.floor(Math.random() * countries.length);
     rNum1 = randNum;
     randNum = Math.floor(Math.random() * countries.length);
@@ -40,6 +44,10 @@ do {
 } while (rNum1 === rNum2 ||rNum1 === rNum3 ||rNum1 === rNum4 ||rNum2 === rNum3 ||rNum2 === rNum4 ||rNum3 === rNum4)
 
 console.log(`${countries[rNum1]} , ${countries[rNum2]} , ${countries[rNum3]} , ${countries[rNum4]}`);
+}
+//!cau 1:  doan co quoc gia
+randomTenQG();
+//!goi Api QG
 async function getCountry(countryName) {
     try {
         const response = await fetch(
@@ -60,17 +68,36 @@ async function getCountry(countryName) {
         const country = payload.data.objects[0];
 
         console.log(country);
-        document.getElementById("flag1").src = country.flag.url_svg;
+        questionType = Math.floor(Math.random() *3);
+        if(questionType === 0){
+            document.getElementById("flag1").src = country.flag.url_svg;
+            document.getElementById(`questionText`).textContent = `What country is this?`;
+        }
+        else if(questionType === 1){
+            let code = country.codes.fifa;
+            document.getElementById("flag1").src = "https://m.media-amazon.com/images/I/61wx8ua+QfL._AC_UF894,1000_QL80_.jpg";
+            document.getElementById(`questionText`).textContent = `Which country has the code ${code}?`;
+        }
+        else if(questionType === 2){
+            document.getElementById("flag1").src = "https://upload.wikimedia.org/wikipedia/commons/2/2c/Flag_map_of_the_World.svg?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=original";
+            let description = country.descriptions.short;
+            description = description.slice(description.indexOf(" ") + 1);
+            if(rNum1 === 2 || rNum1 === 8 || rNum1 === 13 || rNum1 === 19){
+                description = description.slice(description.indexOf(" ") + 1);
+            }
+            document.getElementById(`questionText`).textContent = ` Which country ${description}?`;
+        }
     }
     catch (error) {
         console.log(error.message);
     }
     
 }
-//!cau 1:  doan co quoc gia
 getCountry(`${countries[rNum1]}`);
-document.getElementById(`questionText`).textContent = `What country is this?`;
-do {
+function doiCauHoiQG(){
+    document.getElementById(`questionNo`).textContent = `Question ${questionNumber}`;
+    questionNumber++;
+    do {
     randNum = Math.floor(Math.random() * 4);
     rng1 = randNum;
     randNum = Math.floor(Math.random() * 4);
@@ -103,7 +130,7 @@ for(let i = 0; i < 4; i++){
 }
 //!check answer
 correctAns = countries[rNum1];
-let answered = false;
+answered = false;
 
 for (let n = 1; n <= 4; n++) {
     const btn = document.getElementById(`answer${n}`);
@@ -125,4 +152,17 @@ for (let n = 1; n <= 4; n++) {
             }
         }
     };
+}
+}
+doiCauHoiQG();
+document.getElementById(`nextBtn`).onclick = nextQuestion;
+function nextQuestion() {
+    if (!answered) {
+        console.log("Pick an answer first!");
+        return;
+    }
+    for (let n = 1; n <= 4; n++) document.getElementById(`answer${n}`).classList.remove("correct", "wrong");
+    randomTenQG();
+    getCountry(`${countries[rNum1]}`);
+    doiCauHoiQG();
 }
